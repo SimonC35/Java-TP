@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionInvalideException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.helper.PersonnageHelper;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
@@ -17,6 +18,9 @@ import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryIn
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepositoryInMemory;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 // Tests des règles métier, sans démarrer Spring.
 class MissionServiceInMemoryTest {
@@ -128,5 +132,30 @@ class MissionServiceInMemoryTest {
         Mission seconde = service.creer("Seconde", HOTH, XWING, List.of(1));
 
         assertThat(service.trouverTous()).containsExactly(premiere, seconde);
+    }
+
+    // Une mission est toujours valide : un nom et un équipage non vides.
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    void refuseUnNomVideSansEngagerLeVaisseau(String nom) {
+        assertThatThrownBy(() -> service.creer(nom, HOTH, FALCON, List.of(14)))
+                .isInstanceOf(MissionInvalideException.class)
+                .hasMessageContaining("nom");
+
+        Mission mission = service.creer("Mission", HOTH, FALCON, List.of(14));
+        assertThat(service.trouverTous()).containsExactly(mission);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void refuseUnEquipageVideSansEngagerLeVaisseau(List<Integer> personnageIds) {
+        assertThatThrownBy(() -> service.creer("Mission", HOTH, FALCON, personnageIds))
+                .isInstanceOf(MissionInvalideException.class)
+                .hasMessageContaining("au moins un personnage");
+
+        Mission mission = service.creer("Mission", HOTH, FALCON, List.of(14));
+        assertThat(service.trouverTous()).containsExactly(mission);
     }
 }

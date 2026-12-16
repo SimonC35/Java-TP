@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionInvalideException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.helper.PersonnageHelper;
 import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
@@ -44,6 +45,11 @@ public class MissionServiceInMemory implements MissionService {
 
     @Override
     public Mission creer(String nom, int planeteId, int vaisseauId, List<Integer> personnageIds) {
+        if (nom == null || nom.isBlank())
+            throw new MissionInvalideException("Le nom de la mission est obligatoire");
+        if (personnageIds == null || personnageIds.isEmpty())
+            throw new MissionInvalideException("L'équipage de la mission " + nom + " doit compter au moins un personnage");
+
         Planete planete = planeteService.trouverParId(planeteId);
         Vaisseau vaisseau = vaisseauService.trouverParId(vaisseauId);
         Set<Personnage> personnages = personnageHelper.trouverPersonnages(personnageIds);

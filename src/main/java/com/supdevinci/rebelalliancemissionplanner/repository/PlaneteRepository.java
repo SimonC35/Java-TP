@@ -9,7 +9,7 @@ import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 // renommez, déplacez, complétez ce dont vous avez besoin.
 public interface PlaneteRepository {
 
-    List<Planete> findAll();
+    List<Planete> trouverTous();
 
-    Optional<Planete> findById(int id);
+    Optional<Planete> trouverParId(int id);
 }

@@ -20,24 +20,24 @@ public class MissionRepositoryInMemory implements MissionRepository {
     private final AtomicInteger prochainId = new AtomicInteger(1);
 
     @Override
-    public Mission create(String nom, Planete planete, Vaisseau vaisseau, Equipage equipage) {
+    public Mission creer(String nom, Planete planete, Vaisseau vaisseau, Equipage equipage) {
         Mission mission = new Mission(prochainId.getAndIncrement(), nom, planete, vaisseau, equipage);
         missions.add(mission);
         return mission;
     }
 
     @Override
-    public List<Mission> findAll() {
+    public List<Mission> trouverTous() {
         return List.copyOf(missions);
     }
 
     @Override
-    public Optional<Mission> findById(int id) {
+    public Optional<Mission> trouverParId(int id) {
         return missions.stream().filter(m -> m.id() == id).findFirst();
     }
 
     @Override
-    public boolean existsByVaisseauId(int vaisseauId) {
+    public boolean existeParVaisseauId(int vaisseauId) {
         return missions.stream().anyMatch(m -> m.vaisseau().id() == vaisseauId);
     }
 }

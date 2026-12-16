@@ -20,12 +20,12 @@ public class VaisseauRepositoryInMemory implements VaisseauRepository {
             new Vaisseau(9, "Death Star", 843342));
 
     @Override
-    public List<Vaisseau> findAll() {
+    public List<Vaisseau> trouverTous() {
         return VAISSEAUX;
     }
 
     @Override
-    public Optional<Vaisseau> findById(int id) {
+    public Optional<Vaisseau> trouverParId(int id) {
         return VAISSEAUX.stream().filter(v -> v.id() == id).findFirst();
     }
 }

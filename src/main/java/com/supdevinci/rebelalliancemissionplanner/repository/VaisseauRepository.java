@@ -10,7 +10,7 @@ import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 // Au jour 3, une seconde implémentation lira les vaisseaux depuis SWAPI.
 public interface VaisseauRepository {
 
-    List<Vaisseau> findAll();
+    List<Vaisseau> trouverTous();
 
-    Optional<Vaisseau> findById(int id);
+    Optional<Vaisseau> trouverParId(int id);
 }

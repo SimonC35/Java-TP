@@ -9,7 +9,7 @@ import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 // renommez, déplacez, complétez ce dont vous avez besoin.
 public interface PersonnageRepository {
 
-    List<Personnage> findAll();
+    List<Personnage> trouverTous();
 
-    Optional<Personnage> findById(int id);
+    Optional<Personnage> trouverParId(int id);
 }

@@ -20,12 +20,12 @@ public class PlaneteRepositoryInMemory implements PlaneteRepository {
             new Planete(4, "Hoth"));
 
     @Override
-    public List<Planete> findAll() {
+    public List<Planete> trouverTous() {
         return PLANETES;
     }
 
     @Override
-    public Optional<Planete> findById(int id) {
+    public Optional<Planete> trouverParId(int id) {
         return PLANETES.stream().filter(p -> p.id() == id).findFirst();
     }
 }

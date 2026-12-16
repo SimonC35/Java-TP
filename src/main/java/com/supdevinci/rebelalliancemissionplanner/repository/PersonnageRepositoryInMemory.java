@@ -25,12 +25,12 @@ public class PersonnageRepositoryInMemory implements PersonnageRepository {
             new Personnage(31, "Nien Nunb"));
 
     @Override
-    public List<Personnage> findAll() {
+    public List<Personnage> trouverTous() {
         return PERSONNAGES;
     }
 
     @Override
-    public Optional<Personnage> findById(int id) {
+    public Optional<Personnage> trouverParId(int id) {
         return PERSONNAGES.stream().filter(p -> p.id() == id).findFirst();
     }
 }

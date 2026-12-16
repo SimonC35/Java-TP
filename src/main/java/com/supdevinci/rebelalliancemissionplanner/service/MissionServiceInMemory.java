@@ -1,24 +1,55 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+
+import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
+import com.supdevinci.rebelalliancemissionplanner.helper.PersonnageHelper;
+import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
+import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
+import com.supdevinci.rebelalliancemissionplanner.model.Planete;
+import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
+import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
+
+import org.springframework.stereotype.Service;
 
 @Service
-public class MissionServiceInMemory {
+public class MissionServiceInMemory implements MissionService {
+
     private final MissionRepository missionRepository;
+    private final PlaneteService planeteService;
+    private final VaisseauService vaisseauService;
+    private final PersonnageHelper personnageHelper;
 
-    public MissionServiceInMemory(MissionRepository missionRepository) {
+    public MissionServiceInMemory(MissionRepository missionRepository, PlaneteService planeteService,
+            VaisseauService vaisseauService, PersonnageHelper personnageHelper) {
         this.missionRepository = missionRepository;
+        this.planeteService = planeteService;
+        this.vaisseauService = vaisseauService;
+        this.personnageHelper = personnageHelper;
     }
 
-    public List<Mission> findAll() {
-        return missionRepository.findAll();
+    @Override
+    public List<Mission> trouverTous() {
+        return missionRepository.trouverTous();
     }
 
-    public Optional<Mission> findById(int id) {
-        return missionRepository.findById(id);
+    @Override
+    public Optional<Mission> trouverParId(int id) {
+        return missionRepository.trouverParId(id);
+    }
+
+    @Override
+    public Mission creer(String nom, int planeteId, int vaisseauId, List<Integer> personnageIds) {
+        Planete planete = planeteService.trouverParId(planeteId);
+        Vaisseau vaisseau = vaisseauService.trouverParId(vaisseauId);
+        Set<Personnage> personnages = personnageHelper.trouverPersonnages(personnageIds);
+
+        if (missionRepository.existeParVaisseauId(vaisseauId))
+            throw new VaisseauDejaEngageException(vaisseau);
+
+        return missionRepository.creer(nom, planete, vaisseau, new Equipage(0, personnages));
     }
 }

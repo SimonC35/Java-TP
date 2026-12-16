@@ -1,14 +1,16 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-@Service
+import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+
 public interface MissionService {
 
-    List<Mission> findAll();
+    List<Mission> trouverTous();
 
-    Optional<Mission> findById(int id);
+    Optional<Mission> trouverParId(int id);
+
+    Mission creer(String nom, int planeteId, int vaisseauId, List<Integer> personnageIds);
+
 }

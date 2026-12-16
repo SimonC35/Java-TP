@@ -11,12 +11,12 @@ import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 public interface MissionRepository {
 
     // Enregistre une nouvelle mission et lui donne son identifiant.
-    Mission create(String nom, Planete planete, Vaisseau vaisseau, Equipage equipage);
+    Mission creer(String nom, Planete planete, Vaisseau vaisseau, Equipage equipage);
 
-    List<Mission> findAll();
+    List<Mission> trouverTous();
 
-    Optional<Mission> findById(int id);
+    Optional<Mission> trouverParId(int id);
 
     // Pour R3 : vrai si une mission utilise déjà ce vaisseau.
-    boolean existsByVaisseauId(int vaisseauId);
+    boolean existeParVaisseauId(int vaisseauId);
 }

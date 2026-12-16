@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.helper.PersonnageHelper;
 import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
@@ -46,6 +47,9 @@ public class MissionServiceInMemory implements MissionService {
         Planete planete = planeteService.trouverParId(planeteId);
         Vaisseau vaisseau = vaisseauService.trouverParId(vaisseauId);
         Set<Personnage> personnages = personnageHelper.trouverPersonnages(personnageIds);
+
+        if (personnages.size() > vaisseau.capacitePassagers() + 1)
+            throw new EquipageTropNombreuxException(vaisseau, personnages.size());
 
         if (missionRepository.existeParVaisseauId(vaisseauId))
             throw new VaisseauDejaEngageException(vaisseau);

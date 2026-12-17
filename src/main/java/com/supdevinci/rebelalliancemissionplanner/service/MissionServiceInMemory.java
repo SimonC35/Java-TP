@@ -59,7 +59,7 @@ public class MissionServiceInMemory implements MissionService {
         if (personnages.size() > vaisseau.capacitePassagers() + 1)
             throw new EquipageTropNombreuxException(vaisseau, personnages.size());
 
-        if (missionRepository.existeParVaisseauId(vaisseauId))
+        if (missionRepository.vaisseauEstEngage(vaisseauId))
             throw new VaisseauDejaEngageException(vaisseau);
 
         return missionRepository.creer(nom, StatutMission.PLANIFIEE, planete, vaisseau, new Equipage(0, personnages));

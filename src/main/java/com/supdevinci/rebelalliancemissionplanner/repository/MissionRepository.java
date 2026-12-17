@@ -21,6 +21,6 @@ public interface MissionRepository {
 
     Optional<Mission> trouverParId(int id);
 
-    // Pour R3 : vrai si une mission utilise déjà ce vaisseau.
-    boolean existeParVaisseauId(int vaisseauId);
+    // R3 : vrai si une mission NON TERMINÉE utilise déjà ce vaisseau.
+    boolean vaisseauEstEngage(int vaisseauId);
 }

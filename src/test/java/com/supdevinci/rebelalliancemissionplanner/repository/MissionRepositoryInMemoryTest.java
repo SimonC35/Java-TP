@@ -53,7 +53,17 @@ class MissionRepositoryInMemoryTest {
     void indiqueSiUnVaisseauEstDejaEngage() {
         missions.creer("Evacuation de Hoth", StatutMission.PLANIFIEE, hoth, falcon, equipage);
 
-        assertThat(missions.existeParVaisseauId(falcon.id())).isTrue();
-        assertThat(missions.existeParVaisseauId(xwing.id())).isFalse();
+        assertThat(missions.vaisseauEstEngage(falcon.id())).isTrue();
+        assertThat(missions.vaisseauEstEngage(xwing.id())).isFalse();
+    }
+
+    @Test
+    void uneMissionTermineeLibereSonVaisseau() {
+        Mission mission = missions.creer("Evacuation de Hoth", StatutMission.PLANIFIEE, hoth, falcon, equipage);
+
+        missions.mettreAJour(new Mission(mission.id(), mission.nom(), StatutMission.TERMINEE,
+                mission.planete(), mission.vaisseau(), mission.equipage()));
+
+        assertThat(missions.vaisseauEstEngage(falcon.id())).isFalse();
     }
 }

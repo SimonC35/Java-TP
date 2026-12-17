@@ -39,7 +39,7 @@ public class MissionRepositoryInMemory implements MissionRepository {
     }
 
     @Override
-    public boolean existeParVaisseauId(int vaisseauId) {
-        return missions.stream().anyMatch(m -> m.vaisseau().id() == vaisseauId);
+    public boolean vaisseauEstEngage(int vaisseauId) {
+        return missions.stream().anyMatch(m -> m.vaisseau().id() == vaisseauId && m.status() != StatutMission.TERMINEE);
     }
 }

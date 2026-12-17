@@ -185,4 +185,16 @@ class MissionServiceInMemoryTest {
                 .isInstanceOf(ElementIntrouvableException.class)
                 .hasMessageContaining("Mission");
     }
+
+    // R3 + R5 : une mission terminée libère son vaisseau.
+
+    @Test
+    void unVaisseauLibereParUneMissionTermineePeutRepartir() {
+        Mission premiere = service.creer("Premiere", HOTH, FALCON, List.of(14));
+        service.terminer(premiere.id());
+
+        Mission seconde = service.creer("Seconde", HOTH, FALCON, List.of(13));
+
+        assertThat(seconde.vaisseau().nom()).isEqualTo("Millennium Falcon");
+    }
 }

@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import com.supdevinci.rebelalliancemissionplanner.controller.dto.CreerMissionDTO;
+import com.supdevinci.rebelalliancemissionplanner.controller.dto.ListeDTO;
 import com.supdevinci.rebelalliancemissionplanner.controller.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
@@ -23,10 +24,11 @@ public class MissionController {
     }
 
     @GetMapping
-    public List<MissionDTO> trouverTous() {
-        return missionService.trouverTous().stream()
+    public ListeDTO<MissionDTO> trouverTous() {
+        List<MissionDTO> missions = missionService.trouverTous().stream()
                 .map(MissionDTO::depuis)
                 .toList();
+        return new ListeDTO<>(missions);
     }
 
     @GetMapping("/{id}")

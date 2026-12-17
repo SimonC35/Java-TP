@@ -1,5 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import java.util.List;
+
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
@@ -13,6 +15,11 @@ public class PlaneteServiceInMemory implements PlaneteService {
 
     public PlaneteServiceInMemory(PlaneteRepository planeteRepository) {
         this.planeteRepository = planeteRepository;
+    }
+
+    @Override
+    public List<Planete> trouverTous() {
+        return planeteRepository.trouverTous();
     }
 
     @Override

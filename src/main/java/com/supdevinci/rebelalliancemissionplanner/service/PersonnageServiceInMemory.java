@@ -6,6 +6,8 @@ import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositor
 
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class PersonnageServiceInMemory implements PersonnageService {
 
@@ -13,6 +15,11 @@ public class PersonnageServiceInMemory implements PersonnageService {
 
     public PersonnageServiceInMemory(PersonnageRepository personnageRepository) {
         this.personnageRepository = personnageRepository;
+    }
+
+    @Override
+    public List<Personnage> trouverTous() {
+        return personnageRepository.trouverTous();
     }
 
     @Override

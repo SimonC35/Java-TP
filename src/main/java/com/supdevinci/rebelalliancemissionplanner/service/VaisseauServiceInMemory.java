@@ -1,5 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import java.util.List;
+
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
@@ -13,6 +15,11 @@ public class VaisseauServiceInMemory implements VaisseauService {
 
     public VaisseauServiceInMemory(VaisseauRepository vaisseauRepository) {
         this.vaisseauRepository = vaisseauRepository;
+    }
+
+    @Override
+    public List<Vaisseau> trouverTous() {
+        return vaisseauRepository.trouverTous();
     }
 
     @Override

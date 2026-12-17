@@ -8,6 +8,7 @@ import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 
 import org.junit.jupiter.api.Test;
@@ -25,7 +26,7 @@ class MissionRepositoryInMemoryTest {
 
     @Test
     void creeUneMission() {
-        Mission mission = missions.creer("Evacuation de Hoth", hoth, falcon, equipage);
+        Mission mission = missions.creer("Evacuation de Hoth", StatutMission.PLANIFIEE, hoth, falcon, equipage);
 
         assertThat(mission.nom()).isEqualTo("Evacuation de Hoth");
         assertThat(mission.planete()).isEqualTo(hoth);
@@ -35,8 +36,8 @@ class MissionRepositoryInMemoryTest {
 
     @Test
     void retrouveEtListeLesMissions() {
-        Mission premiere = missions.creer("Premiere", hoth, falcon, equipage);
-        Mission seconde = missions.creer("Seconde", hoth, xwing, equipage);
+        Mission premiere = missions.creer("Premiere", StatutMission.PLANIFIEE, hoth, falcon, equipage);
+        Mission seconde = missions.creer("Seconde", StatutMission.PLANIFIEE, hoth, xwing, equipage);
 
         assertThat(premiere.id()).isNotEqualTo(seconde.id());
         assertThat(missions.trouverParId(seconde.id())).contains(seconde);
@@ -50,7 +51,7 @@ class MissionRepositoryInMemoryTest {
 
     @Test
     void indiqueSiUnVaisseauEstDejaEngage() {
-        missions.creer("Evacuation de Hoth", hoth, falcon, equipage);
+        missions.creer("Evacuation de Hoth", StatutMission.PLANIFIEE, hoth, falcon, equipage);
 
         assertThat(missions.existeParVaisseauId(falcon.id())).isTrue();
         assertThat(missions.existeParVaisseauId(xwing.id())).isFalse();

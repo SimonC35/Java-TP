@@ -13,4 +13,5 @@ public interface MissionService {
 
     Mission creer(String nom, int planeteId, int vaisseauId, List<Integer> personnageIds);
 
+    Mission terminer(int id);
 }

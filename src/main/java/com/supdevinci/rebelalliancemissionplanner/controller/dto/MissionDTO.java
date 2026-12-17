@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 
-public record MissionDTO(int id, String nom, ElementDTO planete, ElementDTO vaisseau,
+public record MissionDTO(int id, String nom, String status, ElementDTO planete, ElementDTO vaisseau,
         List<ElementDTO> equipage) {
 
     public static MissionDTO depuis(Mission mission) {
@@ -14,6 +14,7 @@ public record MissionDTO(int id, String nom, ElementDTO planete, ElementDTO vais
         return new MissionDTO(
                 mission.id(),
                 mission.nom(),
+                mission.status().name(),
                 new ElementDTO(mission.planete().id(), mission.planete().nom()),
                 new ElementDTO(mission.vaisseau().id(), mission.vaisseau().nom()),
                 equipage);

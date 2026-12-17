@@ -47,4 +47,10 @@ public class MissionController {
                 .toUri();
         return ResponseEntity.created(adresse).body(MissionDTO.depuis(mission));
     }
+
+    // Terminer est une action : le client ne choisit pas le statut, il n'envoie pas de corps.
+    @PostMapping("/{id}/terminer")
+    public MissionDTO terminer(@PathVariable int id) {
+        return MissionDTO.depuis(missionService.terminer(id));
+    }
 }

@@ -12,6 +12,7 @@ import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageEx
 import com.supdevinci.rebelalliancemissionplanner.helper.PersonnageHelper;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryInMemory;
@@ -157,5 +158,31 @@ class MissionServiceInMemoryTest {
 
         Mission mission = service.creer("Mission", HOTH, FALCON, List.of(14));
         assertThat(service.trouverTous()).containsExactly(mission);
+    }
+
+    // R5 : une mission créée est planifiée, le client ne choisit pas son statut.
+
+    @Test
+    void uneNouvelleMissionEstPlanifiee() {
+        Mission mission = service.creer("Evacuation de Hoth", HOTH, FALCON, List.of(14));
+
+        assertThat(mission.status()).isEqualTo(StatutMission.PLANIFIEE);
+    }
+
+    @Test
+    void terminerUneMissionChangeSonStatut() {
+        Mission mission = service.creer("Evacuation de Hoth", HOTH, FALCON, List.of(14));
+
+        Mission terminee = service.terminer(mission.id());
+
+        assertThat(terminee.status()).isEqualTo(StatutMission.TERMINEE);
+        assertThat(service.trouverParId(mission.id())).contains(terminee);
+    }
+
+    @Test
+    void terminerUneMissionInconnueEstRefuse() {
+        assertThatThrownBy(() -> service.terminer(INCONNU))
+                .isInstanceOf(ElementIntrouvableException.class)
+                .hasMessageContaining("Mission");
     }
 }

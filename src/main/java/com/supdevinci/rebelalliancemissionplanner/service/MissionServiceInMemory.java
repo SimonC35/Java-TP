@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionInvalideException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
@@ -12,6 +13,7 @@ import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
 
@@ -60,6 +62,17 @@ public class MissionServiceInMemory implements MissionService {
         if (missionRepository.existeParVaisseauId(vaisseauId))
             throw new VaisseauDejaEngageException(vaisseau);
 
-        return missionRepository.creer(nom, planete, vaisseau, new Equipage(0, personnages));
+        return missionRepository.creer(nom, StatutMission.PLANIFIEE, planete, vaisseau, new Equipage(0, personnages));
+    }
+
+    @Override
+    public Mission terminer(int id) {
+        Mission mission = missionRepository.trouverParId(id)
+                .orElseThrow(() -> new ElementIntrouvableException("Mission", id));
+
+        Mission terminee = new Mission(mission.id(), mission.nom(), StatutMission.TERMINEE,
+                mission.planete(), mission.vaisseau(), mission.equipage());
+        missionRepository.mettreAJour(terminee);
+        return terminee;
     }
 }

@@ -5,10 +5,7 @@ import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import com.supdevinci.rebelalliancemissionplanner.model.Planete;
-import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
+import com.supdevinci.rebelalliancemissionplanner.model.*;
 
 import org.springframework.stereotype.Repository;
 
@@ -20,10 +17,15 @@ public class MissionRepositoryInMemory implements MissionRepository {
     private final AtomicInteger prochainId = new AtomicInteger(1);
 
     @Override
-    public Mission creer(String nom, Planete planete, Vaisseau vaisseau, Equipage equipage) {
-        Mission mission = new Mission(prochainId.getAndIncrement(), nom, planete, vaisseau, equipage);
+    public Mission creer(String nom, StatutMission status, Planete planete, Vaisseau vaisseau, Equipage equipage) {
+        Mission mission = new Mission(prochainId.getAndIncrement(), nom, status, planete, vaisseau, equipage);
         missions.add(mission);
         return mission;
+    }
+
+    @Override
+    public void mettreAJour(Mission mission) {
+        missions.replaceAll(m -> m.id() == mission.id() ? mission : m);
     }
 
     @Override

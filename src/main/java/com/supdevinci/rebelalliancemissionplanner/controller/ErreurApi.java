@@ -1,9 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
-import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
-import com.supdevinci.rebelalliancemissionplanner.exception.MissionInvalideException;
-import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
+import com.supdevinci.rebelalliancemissionplanner.exception.*;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,6 +45,15 @@ public class ErreurApi {
         LOG.error("Vaisseau deja engage : {}", e.getMessage());
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
         probleme.setTitle("Vaisseau déjà engagé");
+        return probleme;
+    }
+
+    // R6 Trop de Mission planifier
+    @ExceptionHandler(MissionPlanifierMaximumException.class)
+    public ProblemDetail missionPlanifierMaximum(MissionPlanifierMaximumException e) {
+        LOG.error("Mission planifier maximum : {}", e.getMessage());
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        probleme.setTitle("Mission planifier maximum");
         return probleme;
     }
 }

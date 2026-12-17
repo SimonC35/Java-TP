@@ -4,10 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
-import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
-import com.supdevinci.rebelalliancemissionplanner.exception.MissionInvalideException;
-import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
+import com.supdevinci.rebelalliancemissionplanner.exception.*;
 import com.supdevinci.rebelalliancemissionplanner.helper.PersonnageHelper;
 import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
@@ -22,13 +19,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class MissionServiceInMemory implements MissionService {
 
+    private static final int MAXIMUM_MISSIONS_PLANIFIER = 2;
     private final MissionRepository missionRepository;
     private final PlaneteService planeteService;
     private final VaisseauService vaisseauService;
     private final PersonnageHelper personnageHelper;
 
     public MissionServiceInMemory(MissionRepository missionRepository, PlaneteService planeteService,
-            VaisseauService vaisseauService, PersonnageHelper personnageHelper) {
+                                  VaisseauService vaisseauService, PersonnageHelper personnageHelper) {
         this.missionRepository = missionRepository;
         this.planeteService = planeteService;
         this.vaisseauService = vaisseauService;
@@ -51,6 +49,13 @@ public class MissionServiceInMemory implements MissionService {
             throw new MissionInvalideException("Le nom de la mission est obligatoire");
         if (personnageIds == null || personnageIds.isEmpty())
             throw new MissionInvalideException("L'équipage de la mission " + nom + " doit compter au moins un personnage");
+
+        // R6 : on compte les missions en cours (non terminées).
+        long missionsEnCours = missionRepository.trouverTous().stream()
+                .filter(m -> m.status() != StatutMission.TERMINEE)
+                .count();
+        if (missionsEnCours >= MAXIMUM_MISSIONS_PLANIFIER)
+            throw new MissionPlanifierMaximumException(MAXIMUM_MISSIONS_PLANIFIER);
 
         Planete planete = planeteService.trouverParId(planeteId);
         Vaisseau vaisseau = vaisseauService.trouverParId(vaisseauId);

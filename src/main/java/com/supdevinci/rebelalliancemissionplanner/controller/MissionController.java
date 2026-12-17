@@ -1,11 +1,16 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
+import java.net.URI;
+import java.util.List;
+
+import com.supdevinci.rebelalliancemissionplanner.controller.dto.CreerMissionDTO;
+import com.supdevinci.rebelalliancemissionplanner.controller.dto.MissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
 @RequestMapping("/missions")
@@ -18,12 +23,26 @@ public class MissionController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Mission>> trouverTous() {
-        return ResponseEntity.ok(missionService.trouverTous());
+    public List<MissionDTO> trouverTous() {
+        return missionService.trouverTous().stream()
+                .map(MissionDTO::depuis)
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Mission> trouverParId(@PathVariable int id) {
-        return ResponseEntity.of(missionService.trouverParId(id));
+    public ResponseEntity<MissionDTO> trouverParId(@PathVariable int id) {
+        return ResponseEntity.of(missionService.trouverParId(id).map(MissionDTO::depuis));
+    }
+
+    @PostMapping
+    public ResponseEntity<MissionDTO> creer(@RequestBody CreerMissionDTO requete) {
+        Mission mission = missionService.creer(requete.nom(), requete.planeteId(), requete.vaisseauId(),
+                requete.personnageIds());
+        // 201 Created, avec l'adresse de la nouvelle mission dans l'en-tête Location.
+        URI adresse = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(mission.id())
+                .toUri();
+        return ResponseEntity.created(adresse).body(MissionDTO.depuis(mission));
     }
 }

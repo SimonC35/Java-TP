@@ -17,6 +17,87 @@ mvnw.cmd spring-boot:run
 mvnw.cmd clean test
 ```
 
+L'API écoute sur `http://localhost:8080`.
+
+**Swagger UI** (documentation interactive, générée automatiquement par `springdoc-openapi`) : <http://localhost:8080/swagger-ui.html>. La description OpenAPI brute est sur <http://localhost:8080/v3/api-docs>.
+
+## API
+
+### Routes
+
+| Verbe | Route | Rôle | Réponse |
+|---|---|---|---|
+| `GET` | `/vaisseaux` | Lister les vaisseaux | `200` + liste |
+| `GET` | `/vaisseaux/{id}` | Voir un vaisseau | `200` |
+| `GET` | `/planetes` | Lister les planètes | `200` + liste |
+| `GET` | `/planetes/{id}` | Voir une planète | `200` |
+| `GET` | `/personnages` | Lister les personnages | `200` + liste |
+| `GET` | `/personnages/{id}` | Voir un personnage | `200` |
+| `POST` | `/missions` | Créer une mission | `201` + en-tête `Location` |
+| `GET` | `/missions` | Lister les missions | `200` + liste |
+| `GET` | `/missions/{id}` | Voir une mission (avec les noms) | `200`, ou `404` si elle n'existe pas |
+
+> Pour l'instant, une mission invalide (élément introuvable, équipage trop nombreux, vaisseau déjà engagé, nom ou équipage vide) répond **500** : la traduction des erreurs en codes HTTP arrive dans la partie B.
+
+**Identifiants du catalogue** (ceux de SWAPI) :
+- planètes : 1 Tatooine, 2 Alderaan, 3 Yavin IV, 4 Hoth ;
+- vaisseaux : 9 Death Star, 10 Millennium Falcon, 12 X-wing, 17 Rebel transport ;
+- personnages : 1, 5, 9, 13, 14, 18, 19, 25, 31.
+
+### Format des réponses
+
+Une liste est toujours renvoyée dans un objet, avec son total :
+
+```json
+{ "total": 4, "elements": [ { "id": 1, "nom": "Tatooine" }, ... ] }
+```
+
+Un élément du catalogue :
+
+```json
+{ "id": 10, "nom": "Millennium Falcon" }
+```
+
+Une mission :
+
+```json
+{
+  "id": 1,
+  "nom": "Evacuation de Hoth",
+  "planete": { "id": 4, "nom": "Hoth" },
+  "vaisseau": { "id": 10, "nom": "Millennium Falcon" },
+  "equipage": [ { "id": 13, "nom": "Chewbacca" }, { "id": 14, "nom": "Han Solo" } ]
+}
+```
+
+### Exemples `curl`
+
+Consulter le catalogue :
+
+```bash
+curl http://localhost:8080/vaisseaux
+curl http://localhost:8080/vaisseaux/10
+curl http://localhost:8080/planetes
+curl http://localhost:8080/planetes/4
+curl http://localhost:8080/personnages
+curl http://localhost:8080/personnages/14
+```
+
+Créer une mission (`-i` affiche le code `201` et l'en-tête `Location`) :
+
+```bash
+curl -i -X POST http://localhost:8080/missions \
+  -H "Content-Type: application/json" \
+  -d '{"nom": "Evacuation de Hoth", "planeteId": 4, "vaisseauId": 10, "personnageIds": [13, 14]}'
+```
+
+Lister les missions, puis en voir une :
+
+```bash
+curl http://localhost:8080/missions
+curl http://localhost:8080/missions/1
+```
+
 ## Ce que le starter fournit
 
 Le **catalogue écrit en dur** du jour 1, réparti selon les couches vues en cours :

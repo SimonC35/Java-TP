@@ -19,7 +19,7 @@ import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
-import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
+import com.supdevinci.rebelalliancemissionplanner.enums.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 

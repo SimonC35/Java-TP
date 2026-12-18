@@ -12,7 +12,7 @@ import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageEx
 import com.supdevinci.rebelalliancemissionplanner.helper.PersonnageHelper;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
-import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
+import com.supdevinci.rebelalliancemissionplanner.enums.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryInMemory;

@@ -2,11 +2,26 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 
 import java.util.List;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
+import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
 
-public interface PlaneteService {
+import org.springframework.stereotype.Service;
 
-    List<Planete> trouverTous();
+@Service
+public class PlaneteService {
 
-    Planete trouverParId(int id);
+    private final PlaneteRepository planeteRepository;
+
+    public PlaneteService(PlaneteRepository planeteRepository) {
+        this.planeteRepository = planeteRepository;
+    }
+
+    public List<Planete> trouverTous() {
+        return planeteRepository.trouverTous();
+    }
+
+    public Planete trouverParId(int id) {
+        return planeteRepository.trouverParId(id).orElseThrow(() -> new ElementIntrouvableException("Planète", id));
+    }
 }

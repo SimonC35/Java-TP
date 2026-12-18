@@ -1,7 +1,5 @@
 package com.supdevinci.rebelalliancemissionplanner.model;
 
-// Fourni par le starter. Les noms (classes, attributs, méthodes, packages) ne sont pas imposés :
-// renommez, déplacez, complétez ce dont vous avez besoin.
 // capacitePassagers = places hors pilote : un équipage compte au plus capacitePassagers + 1 personnes.
 public record Vaisseau(int id, String nom, int capacitePassagers) {
 

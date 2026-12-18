@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.supdevinci.rebelalliancemissionplanner.enums.StatutMission;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
@@ -45,11 +45,11 @@ public class MissionRepositoryFichier implements MissionRepository {
     }
 
     @Override
-    public synchronized Mission creer(String nom, StatutMission status, Planete planete, Vaisseau vaisseau,
+    public synchronized Mission creer(String nom, StatutMission statut, Planete planete, Vaisseau vaisseau,
                                       Equipage equipage) {
         List<MissionFichier> missions = new ArrayList<>(lire());
         int id = missions.stream().mapToInt(MissionFichier::id).max().orElse(0) + 1;
-        Mission mission = new Mission(id, nom, status, planete, vaisseau, equipage);
+        Mission mission = new Mission(id, nom, statut, planete, vaisseau, equipage);
         missions.add(MissionFichier.depuis(mission));
         ecrire(missions);
         return mission;
@@ -74,7 +74,7 @@ public class MissionRepositoryFichier implements MissionRepository {
 
     @Override
     public synchronized boolean vaisseauEstEngage(int vaisseauId) {
-        return lire().stream().anyMatch(m -> m.vaisseauId() == vaisseauId && m.status() != StatutMission.TERMINEE);
+        return lire().stream().anyMatch(m -> m.vaisseauId() == vaisseauId && m.statut() != StatutMission.TERMINEE);
     }
 
     private List<MissionFichier> lire() {
@@ -109,8 +109,8 @@ public class MissionRepositoryFichier implements MissionRepository {
                 .map(id -> personnageRepository.trouverParId(id)
                         .orElseThrow(() -> absentDuCatalogue(mission, "personnage", id)))
                 .collect(Collectors.toSet());
-        return new Mission(mission.id(), mission.nom(), mission.status(), planete, vaisseau,
-                new Equipage(0, personnages));
+        return new Mission(mission.id(), mission.nom(), mission.statut(), planete, vaisseau,
+                new Equipage(personnages));
     }
 
     private IllegalStateException absentDuCatalogue(MissionFichier mission, String type, int id) {

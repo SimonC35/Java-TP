@@ -1,6 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
-import static com.supdevinci.rebelalliancemissionplanner.mock.MissionMock.*;
+import static com.supdevinci.rebelalliancemissionplanner.support.DonneesDeTest.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -10,14 +10,13 @@ import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableEx
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionInvalideException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
-import com.supdevinci.rebelalliancemissionplanner.helper.PersonnageHelper;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
-import com.supdevinci.rebelalliancemissionplanner.enums.StatutMission;
-import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
-import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
-import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryInMemory;
-import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepositoryInMemory;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
+import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryMemoire;
+import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryMemoire;
+import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryMemoire;
+import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepositoryMemoire;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,19 +24,19 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 // Tests des règles métier, sans démarrer Spring.
-class MissionServiceInMemoryTest {
+class MissionServiceTest {
 
-    private final MissionService service = new MissionServiceInMemory(
-            new MissionRepositoryInMemory(),
-            new PlaneteServiceInMemory(new PlaneteRepositoryInMemory()),
-            new VaisseauServiceInMemory(new VaisseauRepositoryInMemory()),
-            new PersonnageHelper(new PersonnageServiceInMemory(new PersonnageRepositoryInMemory())));
+    private final MissionService service = new MissionService(
+            new MissionRepositoryMemoire(),
+            new PlaneteService(new PlaneteRepositoryMemoire()),
+            new VaisseauService(new VaisseauRepositoryMemoire()),
+            new PersonnageService(new PersonnageRepositoryMemoire()));
 
     @Test
     void creeRetrouveEtListeUneMissionValide() {
-        Mission mission = service.creer("Evacuation de Hoth", HOTH_ID, FALCON_ID, List.of(13, 14));
+        Mission mission = service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID, List.of(13, 14));
 
-        assertThat(mission.nom()).isEqualTo("Evacuation de Hoth");
+        assertThat(mission.nom()).isEqualTo("Évacuation de Hoth");
         assertThat(mission.planete().nom()).isEqualTo("Hoth");
         assertThat(mission.vaisseau().nom()).isEqualTo("Millennium Falcon");
         assertThat(mission.equipage().personnages())
@@ -102,7 +101,7 @@ class MissionServiceInMemoryTest {
 
     @Test
     void leXwingAccepteSeulementLePilote() {
-        assertThatThrownBy(() -> service.creer("A deux", HOTH_ID, XWING_ID, List.of(1, 18)))
+        assertThatThrownBy(() -> service.creer("À deux", HOTH_ID, XWING_ID, List.of(1, 18)))
                 .isInstanceOf(EquipageTropNombreuxException.class);
 
         // Le refus n'a pas engagé le vaisseau : le pilote seul peut partir.
@@ -114,7 +113,7 @@ class MissionServiceInMemoryTest {
 
     @Test
     void refuseUnVaisseauDejaEngage() {
-        Mission premiere = service.creer("Premiere", HOTH_ID, FALCON_ID, List.of(14));
+        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(14));
 
         assertThatThrownBy(() -> service.creer("Seconde", HOTH_ID, FALCON_ID, List.of(13)))
                 .isInstanceOf(VaisseauDejaEngageException.class)
@@ -124,7 +123,7 @@ class MissionServiceInMemoryTest {
 
     @Test
     void accepteDeuxMissionsAvecDesVaisseauxDifferents() {
-        Mission premiere = service.creer("Premiere", HOTH_ID, FALCON_ID, List.of(14));
+        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(14));
         Mission seconde = service.creer("Seconde", HOTH_ID, XWING_ID, List.of(1));
 
         assertThat(service.trouverTous()).containsExactly(premiere, seconde);
@@ -159,18 +158,18 @@ class MissionServiceInMemoryTest {
 
     @Test
     void uneNouvelleMissionEstPlanifiee() {
-        Mission mission = service.creer("Evacuation de Hoth", HOTH_ID, FALCON_ID, List.of(14));
+        Mission mission = service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID, List.of(14));
 
-        assertThat(mission.status()).isEqualTo(StatutMission.PLANIFIEE);
+        assertThat(mission.statut()).isEqualTo(StatutMission.PLANIFIEE);
     }
 
     @Test
     void terminerUneMissionChangeSonStatut() {
-        Mission mission = service.creer("Evacuation de Hoth", HOTH_ID, FALCON_ID, List.of(14));
+        Mission mission = service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID, List.of(14));
 
         Mission terminee = service.terminer(mission.id());
 
-        assertThat(terminee.status()).isEqualTo(StatutMission.TERMINEE);
+        assertThat(terminee.statut()).isEqualTo(StatutMission.TERMINEE);
         assertThat(service.trouverParId(mission.id())).contains(terminee);
     }
 
@@ -185,7 +184,7 @@ class MissionServiceInMemoryTest {
 
     @Test
     void unVaisseauLibereParUneMissionTermineePeutRepartir() {
-        Mission premiere = service.creer("Premiere", HOTH_ID, FALCON_ID, List.of(14));
+        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(14));
         service.terminer(premiere.id());
 
         Mission seconde = service.creer("Seconde", HOTH_ID, FALCON_ID, List.of(13));

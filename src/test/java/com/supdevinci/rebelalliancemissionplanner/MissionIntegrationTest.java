@@ -1,6 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner;
 
-import static com.supdevinci.rebelalliancemissionplanner.mock.MissionMock.*;
+import static com.supdevinci.rebelalliancemissionplanner.support.DonneesDeTest.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -34,10 +34,10 @@ class MissionIntegrationTest {
 
     @Test
     void creerConsulterPuisTerminerUneMission() throws Exception {
-        creerMission("Evacuation de Hoth", FALCON_ID, HAN_SOLO_ID)
+        creerMission("Évacuation de Hoth", FALCON_ID, HAN_SOLO_ID)
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "http://localhost/missions/1"))
-                .andExpect(jsonPath("$.status").value("PLANIFIEE"));
+                .andExpect(jsonPath("$.statut").value("PLANIFIEE"));
 
         mockMvc.perform(get("/missions/1"))
                 .andExpect(status().isOk())
@@ -47,12 +47,12 @@ class MissionIntegrationTest {
 
         mockMvc.perform(post("/missions/1/terminer"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("TERMINEE"));
+                .andExpect(jsonPath("$.statut").value("TERMINEE"));
     }
 
     @Test
     void unVaisseauDejaEngageRenvoie409() throws Exception {
-        creerMission("Premiere", FALCON_ID, HAN_SOLO_ID).andExpect(status().isCreated());
+        creerMission("Première", FALCON_ID, HAN_SOLO_ID).andExpect(status().isCreated());
 
         creerMission("Seconde", FALCON_ID, HAN_SOLO_ID)
                 .andExpect(status().isConflict())
@@ -64,7 +64,7 @@ class MissionIntegrationTest {
 
     @Test
     void unVaisseauInconnuRenvoie404() throws Exception {
-        creerMission("Fantome", INCONNU_ID, HAN_SOLO_ID)
+        creerMission("Fantôme", INCONNU_ID, HAN_SOLO_ID)
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Élément introuvable"));
     }

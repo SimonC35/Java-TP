@@ -1,6 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import static com.supdevinci.rebelalliancemissionplanner.mock.MissionMock.*;
+import static com.supdevinci.rebelalliancemissionplanner.support.DonneesDeTest.*;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -25,7 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-// Tranche web : seule la couche web démarre (contrôleur, ErreurApi, Jackson).
+// Tranche web : seule la couche web démarre (contrôleur, GestionnaireErreurs, Jackson).
 @WebMvcTest(MissionController.class)
 class MissionControllerTest {
 
@@ -43,7 +43,7 @@ class MissionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.elements.length()").value(1))
-                .andExpect(jsonPath("$.elements[0].nom").value("Evacuation de Hoth"));
+                .andExpect(jsonPath("$.elements[0].nom").value("Évacuation de Hoth"));
     }
 
     @Test
@@ -52,7 +52,7 @@ class MissionControllerTest {
 
         mockMvc.perform(get("/missions/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("PLANIFIEE"))
+                .andExpect(jsonPath("$.statut").value("PLANIFIEE"))
                 .andExpect(jsonPath("$.planete.nom").value("Hoth"))
                 .andExpect(jsonPath("$.vaisseau.nom").value("Millennium Falcon"))
                 .andExpect(jsonPath("$.equipage[0].nom").value("Han Solo"));
@@ -63,12 +63,12 @@ class MissionControllerTest {
 
     @Test
     void creerUneMissionRenvoie201EtSonAdresse() throws Exception {
-        when(service.creer("Evacuation de Hoth", 4, 10, List.of(14))).thenReturn(EVACUATION);
+        when(service.creer("Évacuation de Hoth", 4, 10, List.of(14))).thenReturn(EVACUATION);
 
         mockMvc.perform(post("/missions")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "nom": "Evacuation de Hoth", "planeteId": 4, "vaisseauId": 10, "personnageIds": [14] }
+                                { "nom": "Évacuation de Hoth", "planeteId": 4, "vaisseauId": 10, "personnageIds": [14] }
                                 """))
                 .andExpect(status().isCreated())                                       // 201
                 .andExpect(header().string("Location", "http://localhost/missions/1"));
@@ -80,7 +80,7 @@ class MissionControllerTest {
 
         mockMvc.perform(post("/missions/1/terminer"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("TERMINEE"));
+                .andExpect(jsonPath("$.statut").value("TERMINEE"));
     }
 
 

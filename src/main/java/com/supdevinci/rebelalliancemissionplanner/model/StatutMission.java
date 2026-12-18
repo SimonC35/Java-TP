@@ -1,4 +1,4 @@
-package com.supdevinci.rebelalliancemissionplanner.enums;
+package com.supdevinci.rebelalliancemissionplanner.model;
 
 public enum StatutMission {
     PLANIFIEE,

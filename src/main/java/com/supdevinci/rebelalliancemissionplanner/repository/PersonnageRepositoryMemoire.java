@@ -3,21 +3,21 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 import java.util.List;
 import java.util.Optional;
 
-import com.supdevinci.rebelalliancemissionplanner.mock.PersonnageMock;
+import com.supdevinci.rebelalliancemissionplanner.catalogue.CataloguePersonnages;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class PersonnageRepositoryInMemory implements PersonnageRepository {
+public class PersonnageRepositoryMemoire implements PersonnageRepository {
 
     @Override
     public List<Personnage> trouverTous() {
-        return PersonnageMock.PERSONNAGES;
+        return CataloguePersonnages.PERSONNAGES;
     }
 
     @Override
     public Optional<Personnage> trouverParId(int id) {
-        return PersonnageMock.PERSONNAGES.stream().filter(p -> p.id() == id).findFirst();
+        return CataloguePersonnages.PERSONNAGES.stream().filter(p -> p.id() == id).findFirst();
     }
 }

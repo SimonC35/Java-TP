@@ -2,11 +2,26 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 
 import java.util.List;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
+import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
 
-public interface VaisseauService {
+import org.springframework.stereotype.Service;
 
-    List<Vaisseau> trouverTous();
+@Service
+public class VaisseauService {
 
-    Vaisseau trouverParId(int id);
+    private final VaisseauRepository vaisseauRepository;
+
+    public VaisseauService(VaisseauRepository vaisseauRepository) {
+        this.vaisseauRepository = vaisseauRepository;
+    }
+
+    public List<Vaisseau> trouverTous() {
+        return vaisseauRepository.trouverTous();
+    }
+
+    public Vaisseau trouverParId(int id) {
+        return vaisseauRepository.trouverParId(id).orElseThrow(() -> new ElementIntrouvableException("Vaisseau", id));
+    }
 }

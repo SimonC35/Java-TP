@@ -1,11 +1,11 @@
-package com.supdevinci.rebelalliancemissionplanner.mock;
+package com.supdevinci.rebelalliancemissionplanner.catalogue;
 
 import java.util.List;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 
 // Catalogue de démo extrait de SWAPI : les identifiants sont ceux de SWAPI.
-public final class PersonnageMock {
+public final class CataloguePersonnages {
 
     public static final List<Personnage> PERSONNAGES = List.of(
             new Personnage(1, "Luke Skywalker"),
@@ -18,6 +18,6 @@ public final class PersonnageMock {
             new Personnage(25, "Lando Calrissian"),
             new Personnage(31, "Nien Nunb"));
 
-    private PersonnageMock() {
+    private CataloguePersonnages() {
     }
 }

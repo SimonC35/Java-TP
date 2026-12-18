@@ -6,13 +6,13 @@ import java.util.Optional;
 import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
-import com.supdevinci.rebelalliancemissionplanner.enums.StatutMission;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 
 public interface MissionRepository {
 
     // Enregistre une nouvelle mission et lui donne son identifiant.
-    Mission creer(String nom, StatutMission status, Planete planete, Vaisseau vaisseau, Equipage equipage);
+    Mission creer(String nom, StatutMission statut, Planete planete, Vaisseau vaisseau, Equipage equipage);
 
     // Remplace la mission qui a le même identifiant.
     void mettreAJour(Mission mission);

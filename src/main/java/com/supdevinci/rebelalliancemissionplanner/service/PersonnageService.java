@@ -1,12 +1,33 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
-
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-public interface PersonnageService {
+import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
+import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
 
-    List<Personnage> trouverTous();
+import org.springframework.stereotype.Service;
 
-    Personnage trouverParId(int id);
+@Service
+public class PersonnageService {
+
+    private final PersonnageRepository personnageRepository;
+
+    public PersonnageService(PersonnageRepository personnageRepository) {
+        this.personnageRepository = personnageRepository;
+    }
+
+    public List<Personnage> trouverTous() {
+        return personnageRepository.trouverTous();
+    }
+
+    public Personnage trouverParId(int id) {
+        return personnageRepository.trouverParId(id).orElseThrow(() -> new ElementIntrouvableException("Personnage", id));
+    }
+
+    public Set<Personnage> trouverParIds(List<Integer> ids) {
+        return ids.stream().map(this::trouverParId).collect(Collectors.toSet());
+    }
 }

@@ -25,7 +25,7 @@ public class PlaneteController {
     @GetMapping
     public ListeDTO<ElementDTO> trouverTous() {
         List<ElementDTO> planetes = planeteService.trouverTous().stream()
-                .map(p -> new ElementDTO(p.id(), p.nom()))
+                .map(ElementDTO::depuis)
                 .toList();
         return new ListeDTO<>(planetes);
     }
@@ -33,6 +33,6 @@ public class PlaneteController {
     @GetMapping("/{id}")
     public ElementDTO trouverParId(@PathVariable int id) {
         Planete planete = planeteService.trouverParId(id);
-        return new ElementDTO(planete.id(), planete.nom());
+        return ElementDTO.depuis(planete);
     }
 }

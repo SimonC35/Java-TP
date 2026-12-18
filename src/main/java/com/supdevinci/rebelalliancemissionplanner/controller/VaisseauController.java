@@ -25,7 +25,7 @@ public class VaisseauController {
     @GetMapping
     public ListeDTO<ElementDTO> trouverTous() {
         List<ElementDTO> vaisseaux = vaisseauService.trouverTous().stream()
-                .map(v -> new ElementDTO(v.id(), v.nom()))
+                .map(ElementDTO::depuis)
                 .toList();
         return new ListeDTO<>(vaisseaux);
     }
@@ -33,6 +33,6 @@ public class VaisseauController {
     @GetMapping("/{id}")
     public ElementDTO trouverParId(@PathVariable int id) {
         Vaisseau vaisseau = vaisseauService.trouverParId(id);
-        return new ElementDTO(vaisseau.id(), vaisseau.nom());
+        return ElementDTO.depuis(vaisseau);
     }
 }

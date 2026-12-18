@@ -8,6 +8,7 @@ import com.supdevinci.rebelalliancemissionplanner.controller.dto.ListeDTO;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.service.VaisseauService;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,7 +33,8 @@ public class VaisseauController {
     }
 
     @GetMapping("/{id}")
-    public ElementDTO trouverParId(@PathVariable UUID id) {
+    public ElementDTO trouverParId(
+            @Parameter(example = "020c6a86-31ae-3556-9fd2-90e8d866ddb8") @PathVariable UUID id) {
         Vaisseau vaisseau = vaisseauService.trouverParId(id);
         return ElementDTO.depuis(vaisseau);
     }

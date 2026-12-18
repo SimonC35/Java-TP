@@ -2,8 +2,8 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
@@ -20,18 +20,17 @@ import org.springframework.stereotype.Repository;
 public class MissionRepositoryMemoire implements MissionRepository {
 
     private final List<Mission> missions = new CopyOnWriteArrayList<>();
-    private final AtomicInteger prochainId = new AtomicInteger(1);
 
     @Override
     public Mission creer(String nom, StatutMission statut, Planete planete, Vaisseau vaisseau, Equipage equipage) {
-        Mission mission = new Mission(prochainId.getAndIncrement(), nom, statut, planete, vaisseau, equipage);
+        Mission mission = new Mission(UUID.randomUUID(), nom, statut, planete, vaisseau, equipage);
         missions.add(mission);
         return mission;
     }
 
     @Override
     public void mettreAJour(Mission mission) {
-        missions.replaceAll(m -> m.id() == mission.id() ? mission : m);
+        missions.replaceAll(m -> m.id().equals(mission.id()) ? mission : m);
     }
 
     @Override
@@ -40,12 +39,12 @@ public class MissionRepositoryMemoire implements MissionRepository {
     }
 
     @Override
-    public Optional<Mission> trouverParId(int id) {
-        return missions.stream().filter(m -> m.id() == id).findFirst();
+    public Optional<Mission> trouverParId(UUID id) {
+        return missions.stream().filter(m -> m.id().equals(id)).findFirst();
     }
 
     @Override
-    public boolean vaisseauEstEngage(int vaisseauId) {
-        return missions.stream().anyMatch(m -> m.vaisseau().id() == vaisseauId && m.statut() != StatutMission.TERMINEE);
+    public boolean vaisseauEstEngage(UUID vaisseauId) {
+        return missions.stream().anyMatch(m -> m.vaisseau().id().equals(vaisseauId) && m.statut() != StatutMission.TERMINEE);
     }
 }

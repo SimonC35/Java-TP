@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.controller.dto.CreerMissionDTO;
 import com.supdevinci.rebelalliancemissionplanner.controller.dto.ListeDTO;
@@ -37,7 +38,7 @@ public class MissionController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MissionDTO> trouverParId(@PathVariable int id) {
+    public ResponseEntity<MissionDTO> trouverParId(@PathVariable UUID id) {
         return ResponseEntity.of(missionService.trouverParId(id).map(MissionDTO::depuis));
     }
 
@@ -55,7 +56,7 @@ public class MissionController {
 
     // Terminer est une action : le client ne choisit pas le statut, il n'envoie pas de corps.
     @PostMapping("/{id}/terminer")
-    public MissionDTO terminer(@PathVariable int id) {
+    public MissionDTO terminer(@PathVariable UUID id) {
         return MissionDTO.depuis(missionService.terminer(id));
     }
 }

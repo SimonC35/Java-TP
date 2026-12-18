@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
@@ -19,8 +20,8 @@ public interface MissionRepository {
 
     List<Mission> trouverTous();
 
-    Optional<Mission> trouverParId(int id);
+    Optional<Mission> trouverParId(UUID id);
 
     // R3 : vrai si une mission NON TERMINÉE utilise déjà ce vaisseau.
-    boolean vaisseauEstEngage(int vaisseauId);
+    boolean vaisseauEstEngage(UUID vaisseauId);
 }

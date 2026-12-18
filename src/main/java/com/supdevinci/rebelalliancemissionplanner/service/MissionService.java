@@ -3,6 +3,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
@@ -42,11 +43,11 @@ public class MissionService {
         return missionRepository.trouverTous();
     }
 
-    public Optional<Mission> trouverParId(int id) {
+    public Optional<Mission> trouverParId(UUID id) {
         return missionRepository.trouverParId(id);
     }
 
-    public Mission creer(String nom, int planeteId, int vaisseauId, List<Integer> personnageIds) {
+    public Mission creer(String nom, UUID planeteId, UUID vaisseauId, List<UUID> personnageIds) {
         verifierInformationsObligatoires(nom, personnageIds);
         verifierPlaceDisponible();
 
@@ -58,7 +59,7 @@ public class MissionService {
         return missionRepository.creer(nom, StatutMission.PLANIFIEE, planete, vaisseau, new Equipage(personnages));
     }
 
-    public Mission terminer(int id) {
+    public Mission terminer(UUID id) {
         Mission mission = missionRepository.trouverParId(id)
                 .orElseThrow(() -> new ElementIntrouvableException("Mission", id));
 
@@ -68,7 +69,7 @@ public class MissionService {
         return terminee;
     }
 
-    private void verifierInformationsObligatoires(String nom, List<Integer> personnageIds) {
+    private void verifierInformationsObligatoires(String nom, List<UUID> personnageIds) {
         if (nom == null || nom.isBlank()) {
             throw new MissionInvalideException("Le nom de la mission est obligatoire");
         }

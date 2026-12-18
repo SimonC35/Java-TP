@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
@@ -35,7 +36,8 @@ class MissionServiceTest {
 
     @Test
     void creeRetrouveEtListeUneMissionValide() {
-        Mission mission = service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID, List.of(13, 14));
+        Mission mission = service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID,
+                List.of(CHEWBACCA_ID, HAN_SOLO_ID));
 
         assertThat(mission.nom()).isEqualTo("Évacuation de Hoth");
         assertThat(mission.planete().nom()).isEqualTo("Hoth");
@@ -56,28 +58,28 @@ class MissionServiceTest {
 
     @Test
     void refuseUnePlaneteInexistante() {
-        assertThatThrownBy(() -> service.creer("Mission", INCONNU_ID, FALCON_ID, List.of(14)))
+        assertThatThrownBy(() -> service.creer("Mission", INCONNU_ID, FALCON_ID, List.of(HAN_SOLO_ID)))
                 .isInstanceOf(ElementIntrouvableException.class)
                 .hasMessageContaining("Planète")
-                .hasMessageContaining("999");
+                .hasMessageContaining(INCONNU_ID.toString());
         assertThat(service.trouverTous()).isEmpty();
     }
 
     @Test
     void refuseUnVaisseauInexistant() {
-        assertThatThrownBy(() -> service.creer("Mission", HOTH_ID, INCONNU_ID, List.of(14)))
+        assertThatThrownBy(() -> service.creer("Mission", HOTH_ID, INCONNU_ID, List.of(HAN_SOLO_ID)))
                 .isInstanceOf(ElementIntrouvableException.class)
                 .hasMessageContaining("Vaisseau")
-                .hasMessageContaining("999");
+                .hasMessageContaining(INCONNU_ID.toString());
         assertThat(service.trouverTous()).isEmpty();
     }
 
     @Test
     void refuseUnMembreDEquipageInexistant() {
-        assertThatThrownBy(() -> service.creer("Mission", HOTH_ID, FALCON_ID, List.of(14, INCONNU_ID)))
+        assertThatThrownBy(() -> service.creer("Mission", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID, INCONNU_ID)))
                 .isInstanceOf(ElementIntrouvableException.class)
                 .hasMessageContaining("Personnage")
-                .hasMessageContaining("999");
+                .hasMessageContaining(INCONNU_ID.toString());
         assertThat(service.trouverTous()).isEmpty();
     }
 
@@ -86,7 +88,8 @@ class MissionServiceTest {
     @Test
     void accepteUnEquipageDeCapacitePlusUn() {
         // Millennium Falcon : 6 passagers + 1 pilote = 7.
-        Mission mission = service.creer("Falcon plein", HOTH_ID, FALCON_ID, List.of(1, 5, 9, 13, 14, 18, 19));
+        Mission mission = service.creer("Falcon plein", HOTH_ID, FALCON_ID,
+                List.of(LUKE_ID, LEIA_ID, BIGGS_ID, CHEWBACCA_ID, HAN_SOLO_ID, WEDGE_ID, PORKINS_ID));
 
         assertThat(mission.equipage().personnages()).hasSize(7);
     }
@@ -94,7 +97,7 @@ class MissionServiceTest {
     @Test
     void refuseUnEquipageDeCapacitePlusDeux() {
         assertThatThrownBy(() -> service.creer("Falcon trop plein", HOTH_ID, FALCON_ID,
-                List.of(1, 5, 9, 13, 14, 18, 19, 25)))
+                List.of(LUKE_ID, LEIA_ID, BIGGS_ID, CHEWBACCA_ID, HAN_SOLO_ID, WEDGE_ID, PORKINS_ID, LANDO_ID)))
                 .isInstanceOf(EquipageTropNombreuxException.class)
                 .hasMessageContaining("Millennium Falcon");
         assertThat(service.trouverTous()).isEmpty();
@@ -102,11 +105,11 @@ class MissionServiceTest {
 
     @Test
     void leXwingAccepteSeulementLePilote() {
-        assertThatThrownBy(() -> service.creer("À deux", HOTH_ID, XWING_ID, List.of(1, 18)))
+        assertThatThrownBy(() -> service.creer("À deux", HOTH_ID, XWING_ID, List.of(LUKE_ID, WEDGE_ID)))
                 .isInstanceOf(EquipageTropNombreuxException.class);
 
         // Le refus n'a pas engagé le vaisseau : le pilote seul peut partir.
-        Mission mission = service.creer("En solo", HOTH_ID, XWING_ID, List.of(1));
+        Mission mission = service.creer("En solo", HOTH_ID, XWING_ID, List.of(LUKE_ID));
         assertThat(service.trouverTous()).containsExactly(mission);
     }
 
@@ -114,9 +117,9 @@ class MissionServiceTest {
 
     @Test
     void refuseUnVaisseauDejaEngage() {
-        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(14));
+        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID));
 
-        assertThatThrownBy(() -> service.creer("Seconde", HOTH_ID, FALCON_ID, List.of(13)))
+        assertThatThrownBy(() -> service.creer("Seconde", HOTH_ID, FALCON_ID, List.of(CHEWBACCA_ID)))
                 .isInstanceOf(VaisseauDejaEngageException.class)
                 .hasMessageContaining("Millennium Falcon");
         assertThat(service.trouverTous()).containsExactly(premiere);
@@ -124,8 +127,8 @@ class MissionServiceTest {
 
     @Test
     void accepteDeuxMissionsAvecDesVaisseauxDifferents() {
-        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(14));
-        Mission seconde = service.creer("Seconde", HOTH_ID, XWING_ID, List.of(1));
+        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID));
+        Mission seconde = service.creer("Seconde", HOTH_ID, XWING_ID, List.of(LUKE_ID));
 
         assertThat(service.trouverTous()).containsExactly(premiere, seconde);
     }
@@ -136,22 +139,22 @@ class MissionServiceTest {
     @NullAndEmptySource
     @ValueSource(strings = {" ", "   "})
     void refuseUnNomVideSansEngagerLeVaisseau(String nom) {
-        assertThatThrownBy(() -> service.creer(nom, HOTH_ID, FALCON_ID, List.of(14)))
+        assertThatThrownBy(() -> service.creer(nom, HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID)))
                 .isInstanceOf(MissionInvalideException.class)
                 .hasMessageContaining("nom");
 
-        Mission mission = service.creer("Mission", HOTH_ID, FALCON_ID, List.of(14));
+        Mission mission = service.creer("Mission", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID));
         assertThat(service.trouverTous()).containsExactly(mission);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    void refuseUnEquipageVideSansEngagerLeVaisseau(List<Integer> personnageIds) {
+    void refuseUnEquipageVideSansEngagerLeVaisseau(List<UUID> personnageIds) {
         assertThatThrownBy(() -> service.creer("Mission", HOTH_ID, FALCON_ID, personnageIds))
                 .isInstanceOf(MissionInvalideException.class)
                 .hasMessageContaining("au moins un personnage");
 
-        Mission mission = service.creer("Mission", HOTH_ID, FALCON_ID, List.of(14));
+        Mission mission = service.creer("Mission", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID));
         assertThat(service.trouverTous()).containsExactly(mission);
     }
 
@@ -159,14 +162,14 @@ class MissionServiceTest {
 
     @Test
     void uneNouvelleMissionEstPlanifiee() {
-        Mission mission = service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID, List.of(14));
+        Mission mission = service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID));
 
         assertThat(mission.statut()).isEqualTo(StatutMission.PLANIFIEE);
     }
 
     @Test
     void terminerUneMissionChangeSonStatut() {
-        Mission mission = service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID, List.of(14));
+        Mission mission = service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID));
 
         Mission terminee = service.terminer(mission.id());
 
@@ -185,10 +188,10 @@ class MissionServiceTest {
 
     @Test
     void unVaisseauLibereParUneMissionTermineePeutRepartir() {
-        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(14));
+        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID));
         service.terminer(premiere.id());
 
-        Mission seconde = service.creer("Seconde", HOTH_ID, FALCON_ID, List.of(13));
+        Mission seconde = service.creer("Seconde", HOTH_ID, FALCON_ID, List.of(CHEWBACCA_ID));
 
         assertThat(seconde.vaisseau().nom()).isEqualTo("Millennium Falcon");
     }
@@ -199,7 +202,7 @@ class MissionServiceTest {
     void refuseUneCinquiemeMissionEnCours() {
         creerQuatreMissionsEnCours();
 
-        assertThatThrownBy(() -> service.creer("Cinquième", HOTH_ID, FALCON_ID, List.of(13)))
+        assertThatThrownBy(() -> service.creer("Cinquième", HOTH_ID, FALCON_ID, List.of(CHEWBACCA_ID)))
                 .isInstanceOf(TropDeMissionsEnCoursException.class)
                 .hasMessageContaining("4 au maximum");
         assertThat(service.trouverTous()).hasSize(4);
@@ -210,16 +213,16 @@ class MissionServiceTest {
         Mission premiere = creerQuatreMissionsEnCours();
         service.terminer(premiere.id());
 
-        Mission cinquieme = service.creer("Cinquième", HOTH_ID, FALCON_ID, List.of(13));
+        Mission cinquieme = service.creer("Cinquième", HOTH_ID, FALCON_ID, List.of(CHEWBACCA_ID));
 
         assertThat(service.trouverTous()).hasSize(5).contains(cinquieme);
     }
 
     private Mission creerQuatreMissionsEnCours() {
-        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(14));
-        service.creer("Deuxième", HOTH_ID, XWING_ID, List.of(1));
-        service.creer("Troisième", HOTH_ID, TRANSPORT_ID, List.of(5));
-        service.creer("Quatrième", HOTH_ID, ETOILE_NOIRE_ID, List.of(9));
+        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID));
+        service.creer("Deuxième", HOTH_ID, XWING_ID, List.of(LUKE_ID));
+        service.creer("Troisième", HOTH_ID, TRANSPORT_ID, List.of(LEIA_ID));
+        service.creer("Quatrième", HOTH_ID, ETOILE_NOIRE_ID, List.of(BIGGS_ID));
         return premiere;
     }
 }

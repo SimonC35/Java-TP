@@ -1,6 +1,8 @@
 package com.supdevinci.rebelalliancemissionplanner.model;
 
-public record Planete(int id, String nom) {
+import java.util.UUID;
+
+public record Planete(UUID id, String nom) {
 
     public Planete {
         if (nom == null || nom.isBlank()) {

@@ -1,6 +1,8 @@
 package com.supdevinci.rebelalliancemissionplanner.model;
 
-public record Personnage(int id, String nom) {
+import java.util.UUID;
+
+public record Personnage(UUID id, String nom) {
 
     public Personnage {
         if (nom == null || nom.isBlank()) {

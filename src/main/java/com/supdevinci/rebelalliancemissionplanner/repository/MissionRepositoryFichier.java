@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
@@ -48,8 +49,7 @@ public class MissionRepositoryFichier implements MissionRepository {
     public synchronized Mission creer(String nom, StatutMission statut, Planete planete, Vaisseau vaisseau,
                                       Equipage equipage) {
         List<MissionFichier> missions = new ArrayList<>(lire());
-        int id = missions.stream().mapToInt(MissionFichier::id).max().orElse(0) + 1;
-        Mission mission = new Mission(id, nom, statut, planete, vaisseau, equipage);
+        Mission mission = new Mission(UUID.randomUUID(), nom, statut, planete, vaisseau, equipage);
         missions.add(MissionFichier.depuis(mission));
         ecrire(missions);
         return mission;
@@ -58,7 +58,7 @@ public class MissionRepositoryFichier implements MissionRepository {
     @Override
     public synchronized void mettreAJour(Mission mission) {
         List<MissionFichier> missions = new ArrayList<>(lire());
-        missions.replaceAll(m -> m.id() == mission.id() ? MissionFichier.depuis(mission) : m);
+        missions.replaceAll(m -> m.id().equals(mission.id()) ? MissionFichier.depuis(mission) : m);
         ecrire(missions);
     }
 
@@ -68,13 +68,13 @@ public class MissionRepositoryFichier implements MissionRepository {
     }
 
     @Override
-    public synchronized Optional<Mission> trouverParId(int id) {
-        return lire().stream().filter(m -> m.id() == id).findFirst().map(this::versMission);
+    public synchronized Optional<Mission> trouverParId(UUID id) {
+        return lire().stream().filter(m -> m.id().equals(id)).findFirst().map(this::versMission);
     }
 
     @Override
-    public synchronized boolean vaisseauEstEngage(int vaisseauId) {
-        return lire().stream().anyMatch(m -> m.vaisseauId() == vaisseauId && m.statut() != StatutMission.TERMINEE);
+    public synchronized boolean vaisseauEstEngage(UUID vaisseauId) {
+        return lire().stream().anyMatch(m -> m.vaisseauId().equals(vaisseauId) && m.statut() != StatutMission.TERMINEE);
     }
 
     private List<MissionFichier> lire() {
@@ -113,7 +113,7 @@ public class MissionRepositoryFichier implements MissionRepository {
                 new Equipage(personnages));
     }
 
-    private IllegalStateException absentDuCatalogue(MissionFichier mission, String type, int id) {
+    private IllegalStateException absentDuCatalogue(MissionFichier mission, String type, UUID id) {
         return new IllegalStateException("Mission " + mission.id() + " du fichier " + fichier + " : "
                 + type + " " + id + " absent du catalogue");
     }

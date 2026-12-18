@@ -13,12 +13,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.TropDeMissionsEnCoursException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 // Tranche web : seule la couche web démarre (contrôleur, GestionnaireErreurs, Jackson).
 @WebMvcTest(MissionController.class)
@@ -38,6 +40,15 @@ class MissionControllerTest {
     @MockitoBean
     MissionService service;     // remplace le vrai service par un mock
 
+    private ResultActions envoyerMission(String nom, UUID vaisseauId, List<UUID> personnageIds) throws Exception {
+        String equipage = personnageIds.stream().map(id -> "\"" + id + "\"").collect(Collectors.joining(", "));
+        return mockMvc.perform(post("/missions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        { "nom": "%s", "planeteId": "%s", "vaisseauId": "%s", "personnageIds": [%s] }
+                        """.formatted(nom, HOTH_ID, vaisseauId, equipage)));
+    }
+
     @Test
     void listerLesMissions() throws Exception {
         when(service.trouverTous()).thenReturn(List.of(EVACUATION));
@@ -46,89 +57,86 @@ class MissionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.elements.length()").value(1))
+                .andExpect(jsonPath("$.elements[0].id").value(EVACUATION_ID.toString()))
                 .andExpect(jsonPath("$.elements[0].nom").value("Évacuation de Hoth"));
     }
 
     @Test
     void consulterUneMissionRenvoieLesNoms() throws Exception {
-        when(service.trouverParId(1)).thenReturn(Optional.of(EVACUATION));
+        when(service.trouverParId(EVACUATION_ID)).thenReturn(Optional.of(EVACUATION));
 
-        mockMvc.perform(get("/missions/1"))
+        mockMvc.perform(get("/missions/{id}", EVACUATION_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statut").value("PLANIFIEE"))
                 .andExpect(jsonPath("$.planete.nom").value("Hoth"))
                 .andExpect(jsonPath("$.vaisseau.nom").value("Millennium Falcon"))
                 .andExpect(jsonPath("$.equipage[0].nom").value("Han Solo"));
 
-        verify(service).trouverParId(1);        // le bon service a été appelé
-        verify(service, never()).trouverTous(); // et pas l'autre
+        verify(service).trouverParId(EVACUATION_ID);    // le bon service a été appelé
+        verify(service, never()).trouverTous();         // et pas l'autre
     }
 
     @Test
     void creerUneMissionRenvoie201EtSonAdresse() throws Exception {
-        when(service.creer("Évacuation de Hoth", 4, 10, List.of(14))).thenReturn(EVACUATION);
+        when(service.creer("Évacuation de Hoth", HOTH_ID, FALCON_ID, List.of(HAN_SOLO_ID))).thenReturn(EVACUATION);
 
-        mockMvc.perform(post("/missions")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "nom": "Évacuation de Hoth", "planeteId": 4, "vaisseauId": 10, "personnageIds": [14] }
-                                """))
-                .andExpect(status().isCreated())                                       // 201
-                .andExpect(header().string("Location", "http://localhost/missions/1"));
+        envoyerMission("Évacuation de Hoth", FALCON_ID, List.of(HAN_SOLO_ID))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/missions/" + EVACUATION_ID));
     }
 
     @Test
     void terminerUneMission() throws Exception {
-        when(service.terminer(1)).thenReturn(EVACUATION_TERMINEE);
+        when(service.terminer(EVACUATION_ID)).thenReturn(EVACUATION_TERMINEE);
 
-        mockMvc.perform(post("/missions/1/terminer"))
+        mockMvc.perform(post("/missions/{id}/terminer", EVACUATION_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statut").value("TERMINEE"));
     }
 
-
     @Test
     void consulterUneMissionInconnueRenvoie404() throws Exception {
-        when(service.trouverParId(99)).thenReturn(Optional.empty());
+        when(service.trouverParId(INCONNU_ID)).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/missions/99"))
+        mockMvc.perform(get("/missions/{id}", INCONNU_ID))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void terminerUneMissionInconnueRenvoie404() throws Exception {
-        when(service.terminer(99)).thenThrow(new ElementIntrouvableException("Mission", 99));
+    void consulterAvecUnIdentifiantQuiNEstPasUnUuidRenvoie400() throws Exception {
+        mockMvc.perform(get("/missions/1"))
+                .andExpect(status().isBadRequest());
+    }
 
-        mockMvc.perform(post("/missions/99/terminer"))
+    @Test
+    void terminerUneMissionInconnueRenvoie404() throws Exception {
+        when(service.terminer(INCONNU_ID)).thenThrow(new ElementIntrouvableException("Mission", INCONNU_ID));
+
+        mockMvc.perform(post("/missions/{id}/terminer", INCONNU_ID))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.detail").value("Mission introuvable : aucun élément avec l'identifiant 99"));
+                .andExpect(jsonPath("$.detail").value(
+                        "Mission introuvable : aucun élément avec l'identifiant " + INCONNU_ID));
     }
 
     @Test
     void unVaisseauDejaEngageRenvoie409() throws Exception {
-        when(service.creer("Seconde", 4, 10, List.of(13))).thenThrow(new VaisseauDejaEngageException(FALCON));
+        when(service.creer("Seconde", HOTH_ID, FALCON_ID, List.of(CHEWBACCA_ID)))
+                .thenThrow(new VaisseauDejaEngageException(FALCON));
 
-        mockMvc.perform(post("/missions")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "nom": "Seconde", "planeteId": 4, "vaisseauId": 10, "personnageIds": [13] }
-                                """))
+        envoyerMission("Seconde", FALCON_ID, List.of(CHEWBACCA_ID))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.detail").value(
-                        "Le vaisseau Millennium Falcon (id 10) est déjà engagé sur une autre mission"));
+                        "Le vaisseau Millennium Falcon (id " + FALCON_ID + ") est déjà engagé sur une autre mission"));
     }
 
     @Test
     void tropDeMissionsEnCoursRenvoie409EtLeMaximum() throws Exception {
-        when(service.creer("Cinquième", 4, 10, List.of(13))).thenThrow(new TropDeMissionsEnCoursException(4));
+        when(service.creer("Cinquième", HOTH_ID, FALCON_ID, List.of(CHEWBACCA_ID)))
+                .thenThrow(new TropDeMissionsEnCoursException(4));
 
-        mockMvc.perform(post("/missions")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "nom": "Cinquième", "planeteId": 4, "vaisseauId": 10, "personnageIds": [13] }
-                                """))
+        envoyerMission("Cinquième", FALCON_ID, List.of(CHEWBACCA_ID))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Trop de missions en cours"))
                 .andExpect(jsonPath("$.detail").value(containsString("4 au maximum")));
@@ -136,13 +144,10 @@ class MissionControllerTest {
 
     @Test
     void unEquipageTropNombreuxRenvoie422() throws Exception {
-        when(service.creer("À deux", 4, 12, List.of(1, 18))).thenThrow(new EquipageTropNombreuxException(XWING, 2));
+        when(service.creer("À deux", HOTH_ID, XWING_ID, List.of(LUKE_ID, WEDGE_ID)))
+                .thenThrow(new EquipageTropNombreuxException(XWING, 2));
 
-        mockMvc.perform(post("/missions")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "nom": "À deux", "planeteId": 4, "vaisseauId": 12, "personnageIds": [1, 18] }
-                                """))
+        envoyerMission("À deux", XWING_ID, List.of(LUKE_ID, WEDGE_ID))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.title").value("Équipage trop nombreux"));
     }

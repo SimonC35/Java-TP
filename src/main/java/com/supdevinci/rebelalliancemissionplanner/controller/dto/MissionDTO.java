@@ -1,10 +1,11 @@
 package com.supdevinci.rebelalliancemissionplanner.controller.dto;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 
-public record MissionDTO(int id, String nom, String statut, ElementDTO planete, ElementDTO vaisseau,
+public record MissionDTO(UUID id, String nom, String statut, ElementDTO planete, ElementDTO vaisseau,
         List<ElementDTO> equipage) {
 
     public static MissionDTO depuis(Mission mission) {

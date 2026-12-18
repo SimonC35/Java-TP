@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
@@ -23,11 +24,11 @@ public class PersonnageService {
         return personnageRepository.trouverTous();
     }
 
-    public Personnage trouverParId(int id) {
+    public Personnage trouverParId(UUID id) {
         return personnageRepository.trouverParId(id).orElseThrow(() -> new ElementIntrouvableException("Personnage", id));
     }
 
-    public Set<Personnage> trouverParIds(List<Integer> ids) {
+    public Set<Personnage> trouverParIds(List<UUID> ids) {
         return ids.stream().map(this::trouverParId).collect(Collectors.toSet());
     }
 }

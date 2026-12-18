@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.catalogue.CatalogueVaisseaux;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
@@ -17,7 +18,7 @@ public class VaisseauRepositoryMemoire implements VaisseauRepository {
     }
 
     @Override
-    public Optional<Vaisseau> trouverParId(int id) {
-        return CatalogueVaisseaux.VAISSEAUX.stream().filter(v -> v.id() == id).findFirst();
+    public Optional<Vaisseau> trouverParId(UUID id) {
+        return CatalogueVaisseaux.VAISSEAUX.stream().filter(v -> v.id().equals(id)).findFirst();
     }
 }

@@ -1,6 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.controller.dto.ElementDTO;
 import com.supdevinci.rebelalliancemissionplanner.controller.dto.ListeDTO;
@@ -31,7 +32,7 @@ public class PersonnageController {
     }
 
     @GetMapping("/{id}")
-    public ElementDTO trouverParId(@PathVariable int id) {
+    public ElementDTO trouverParId(@PathVariable UUID id) {
         Personnage personnage = personnageService.trouverParId(id);
         return ElementDTO.depuis(personnage);
     }

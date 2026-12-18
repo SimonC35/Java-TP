@@ -30,3 +30,26 @@ On renvoie un objet, ListeDTO : { "total": 4, "elements": [ ... ] }, et pas un t
 Avec un tableau nu, on ne peut rien ajouter à côté de la liste. Pour ajouter un total ou une pagination, il faudrait changer le format de la réponse, et tous les clients de l'API seraient cassés.
 Avec un objet, il suffit d'ajouter un champ (page, taille...). Les anciens clients continuent de lire "elements" sans rien voir.
 On a fait un seul ListeDTO générique, utilisé pour les missions, les vaisseaux, les planètes et les personnages.
+
+Notes TP jour 3
+
+5. Ce qui pose problème dans les données de SWAPI
+
+- Il n'y a pas de champ id : le numéro du vaisseau est à la fin de son url (".../starships/10/").
+  On en fait un UUID avec IdentifiantSwapi, le même que dans le catalogue en dur.
+- Les nombres sont du texte : "passengers": "6".
+- Les grands nombres ont des virgules : la Death Star a "843,342" passagers.
+- Une capacité inconnue vaut "n/a" ou "unknown".
+
+Si la capacité n'est pas un entier simple, on ignore le vaisseau (avec un WARN dans les logs). On préfère ça
+à deviner une capacité, qui pourrait laisser passer un équipage trop grand (R2). Ça écarte le Star Destroyer
+et la Death Star, pas bien grave pour l'Alliance. Tout se passe dans VaisseauRepositorySwapi.convertir().
+
+6. Où se fait la conversion SWAPI vers notre modèle ?
+
+Dans le package swapi. VaisseauSwapi colle à la réponse de SWAPI, Vaisseau c'est notre modèle, et
+VaisseauRepositorySwapi.convertir() passe de l'un à l'autre. Le reste de l'appli ne voit que des Vaisseau.
+Si SWAPI ne répond pas, on lève CatalogueIndisponibleException (503), pour ne pas confondre avec un vaisseau
+introuvable (404).
+Pour des vaisseaux dans un fichier local, il suffirait d'un nouveau VaisseauRepository et d'une valeur de
+plus pour vaisseaux.source. Rien d'autre ne bouge.

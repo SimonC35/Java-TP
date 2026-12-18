@@ -43,14 +43,15 @@ Notes TP jour 3
 
 On enlève les virgules des grands nombres. Si la capacité est inconnue, on ignore le vaisseau (avec un WARN dans
 les logs). On préfère ça à deviner une capacité, qui pourrait laisser passer un équipage trop grand (R2). Ça écarte
-seulement le Star Destroyer. Tout se passe dans VaisseauRepositorySwapi.convertir().
+seulement le Star Destroyer. Tout se passe dans ConvertisseurVaisseau.
 Le catalogue en dur contient les mêmes vaisseaux, avec les mêmes UUID : une mission créée avec une source reste
 lisible avec l'autre.
 
 6. Où se fait la conversion SWAPI vers notre modèle ?
 
-Dans le package swapi. VaisseauSwapi colle à la réponse de SWAPI, Vaisseau c'est notre modèle, et
-VaisseauRepositorySwapi.convertir() passe de l'un à l'autre. Le reste de l'appli ne voit que des Vaisseau.
+Dans le package swapi, où chaque classe a un seul rôle : ClientSwapi fait l'appel HTTP, les objets de swapi/dto
+collent à la réponse de SWAPI, ConvertisseurVaisseau les traduit en Vaisseau (notre modèle), et
+VaisseauRepositorySwapi relie le tout. Le reste de l'appli ne voit que des Vaisseau.
 Si SWAPI ne répond pas, on lève CatalogueIndisponibleException (503), pour ne pas confondre avec un vaisseau
 introuvable (404).
 Pour des vaisseaux dans un fichier local, il suffirait d'un nouveau VaisseauRepository et d'une valeur de

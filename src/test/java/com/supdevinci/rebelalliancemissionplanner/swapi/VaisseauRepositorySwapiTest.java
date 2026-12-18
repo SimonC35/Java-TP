@@ -48,8 +48,8 @@ class VaisseauRepositorySwapiTest {
             echange.close();
         });
         serveur.start();
-        repository = new VaisseauRepositorySwapi("http://localhost:" + serveur.getAddress().getPort(),
-                Duration.ofSeconds(2), Duration.ofSeconds(2));
+        repository = new VaisseauRepositorySwapi(new ClientSwapi(
+                "http://localhost:" + serveur.getAddress().getPort(), Duration.ofSeconds(2), Duration.ofSeconds(2)));
     }
 
     @AfterEach

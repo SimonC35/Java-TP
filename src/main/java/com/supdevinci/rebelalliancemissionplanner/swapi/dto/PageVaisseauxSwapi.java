@@ -1,4 +1,4 @@
-package com.supdevinci.rebelalliancemissionplanner.swapi;
+package com.supdevinci.rebelalliancemissionplanner.swapi.dto;
 
 import java.util.List;
 

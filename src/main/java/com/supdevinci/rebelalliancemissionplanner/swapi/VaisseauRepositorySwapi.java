@@ -64,12 +64,12 @@ public class VaisseauRepositorySwapi implements VaisseauRepository {
     }
 
     // Seul endroit qui traduit SWAPI vers notre modèle.
-    // "n/a", "unknown" ou "843,342" ne sont pas des entiers : parseInt lève une exception et le vaisseau est ignoré.
+    // "843,342" devient 843342 ; "n/a" ou "unknown" font échouer parseInt et le vaisseau est ignoré.
     private Vaisseau convertir(VaisseauSwapi vaisseauSwapi) {
         // L'url finit par le numéro du vaisseau : https://swapi.dev/api/starships/10/
         String[] morceaux = vaisseauSwapi.url().split("/");
         int numero = Integer.parseInt(morceaux[morceaux.length - 1]);
-        int capacite = Integer.parseInt(vaisseauSwapi.passengers());
+        int capacite = Integer.parseInt(vaisseauSwapi.passengers().replace(",", ""));
         return new Vaisseau(IdentifiantSwapi.vaisseau(numero), vaisseauSwapi.name(), capacite);
     }
 }

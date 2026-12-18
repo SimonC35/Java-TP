@@ -10,7 +10,7 @@ missions:
   fichier: data/missions.json
 
 vaisseaux:
-  source: swapi              # swapi / memoire
+  source: memoire              # swapi /  memoire
 
 swapi:
   url: https://swapi.dev/api

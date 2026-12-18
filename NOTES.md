@@ -41,9 +41,11 @@ Notes TP jour 3
 - Les grands nombres ont des virgules : la Death Star a "843,342" passagers.
 - Une capacité inconnue vaut "n/a" ou "unknown".
 
-Si la capacité n'est pas un entier simple, on ignore le vaisseau (avec un WARN dans les logs). On préfère ça
-à deviner une capacité, qui pourrait laisser passer un équipage trop grand (R2). Ça écarte le Star Destroyer
-et la Death Star, pas bien grave pour l'Alliance. Tout se passe dans VaisseauRepositorySwapi.convertir().
+On enlève les virgules des grands nombres. Si la capacité est inconnue, on ignore le vaisseau (avec un WARN dans
+les logs). On préfère ça à deviner une capacité, qui pourrait laisser passer un équipage trop grand (R2). Ça écarte
+seulement le Star Destroyer. Tout se passe dans VaisseauRepositorySwapi.convertir().
+Le catalogue en dur contient les mêmes vaisseaux, avec les mêmes UUID : une mission créée avec une source reste
+lisible avec l'autre.
 
 6. Où se fait la conversion SWAPI vers notre modèle ?
 

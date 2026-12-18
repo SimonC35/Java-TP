@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class MissionService {
 
-    private static final int MAXIMUM_MISSIONS_EN_COURS = 2;
+    private static final int MAXIMUM_MISSIONS_EN_COURS = 4;
 
     private final MissionRepository missionRepository;
     private final PlaneteService planeteService;

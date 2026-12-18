@@ -1,6 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
 import static com.supdevinci.rebelalliancemissionplanner.support.DonneesDeTest.*;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -14,6 +15,8 @@ import java.util.List;
 import java.util.Optional;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.TropDeMissionsEnCoursException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
@@ -115,5 +118,32 @@ class MissionControllerTest {
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.detail").value(
                         "Le vaisseau Millennium Falcon (id 10) est déjà engagé sur une autre mission"));
+    }
+
+    @Test
+    void tropDeMissionsEnCoursRenvoie409EtLeMaximum() throws Exception {
+        when(service.creer("Cinquième", 4, 10, List.of(13))).thenThrow(new TropDeMissionsEnCoursException(4));
+
+        mockMvc.perform(post("/missions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "nom": "Cinquième", "planeteId": 4, "vaisseauId": 10, "personnageIds": [13] }
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Trop de missions en cours"))
+                .andExpect(jsonPath("$.detail").value(containsString("4 au maximum")));
+    }
+
+    @Test
+    void unEquipageTropNombreuxRenvoie422() throws Exception {
+        when(service.creer("À deux", 4, 12, List.of(1, 18))).thenThrow(new EquipageTropNombreuxException(XWING, 2));
+
+        mockMvc.perform(post("/missions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "nom": "À deux", "planeteId": 4, "vaisseauId": 12, "personnageIds": [1, 18] }
+                                """))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.title").value("Équipage trop nombreux"));
     }
 }

@@ -34,7 +34,7 @@ public class GestionnaireErreurs {
     // R2 : la demande elle-même est invalide (trop de monde pour ce vaisseau).
     @ExceptionHandler(EquipageTropNombreuxException.class)
     public ProblemDetail equipageTropNombreux(EquipageTropNombreuxException e) {
-        return probleme(HttpStatus.BAD_REQUEST, "Équipage trop nombreux", e);
+        return probleme(HttpStatus.UNPROCESSABLE_CONTENT, "Équipage trop nombreux", e);
     }
 
     // R3 : la demande est correcte, mais elle entre en conflit avec une mission existante.
@@ -43,10 +43,10 @@ public class GestionnaireErreurs {
         return probleme(HttpStatus.CONFLICT, "Vaisseau déjà engagé", e);
     }
 
-    // R6
+    // R6 : la demande est correcte, mais les missions en cours l'empêchent.
     @ExceptionHandler(TropDeMissionsEnCoursException.class)
     public ProblemDetail tropDeMissionsEnCours(TropDeMissionsEnCoursException e) {
-        return probleme(HttpStatus.BAD_REQUEST, "Trop de missions en cours", e);
+        return probleme(HttpStatus.CONFLICT, "Trop de missions en cours", e);
     }
 
     // Une erreur du client n'est pas une panne : niveau WARN, pas ERROR.

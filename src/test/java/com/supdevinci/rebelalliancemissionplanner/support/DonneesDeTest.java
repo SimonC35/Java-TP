@@ -15,6 +15,8 @@ public final class DonneesDeTest {
     public static final int HOTH_ID = 4;
     public static final int FALCON_ID = 10;
     public static final int XWING_ID = 12;
+    public static final int TRANSPORT_ID = 17;
+    public static final int ETOILE_NOIRE_ID = 9;
     public static final int HAN_SOLO_ID = 14;
     public static final int INCONNU_ID = 999;
 

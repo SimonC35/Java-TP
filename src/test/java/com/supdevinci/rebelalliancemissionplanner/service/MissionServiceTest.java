@@ -9,6 +9,7 @@ import java.util.List;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionInvalideException;
+import com.supdevinci.rebelalliancemissionplanner.exception.TropDeMissionsEnCoursException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
@@ -190,5 +191,35 @@ class MissionServiceTest {
         Mission seconde = service.creer("Seconde", HOTH_ID, FALCON_ID, List.of(13));
 
         assertThat(seconde.vaisseau().nom()).isEqualTo("Millennium Falcon");
+    }
+
+    // R6 : quatre missions en cours au maximum.
+
+    @Test
+    void refuseUneCinquiemeMissionEnCours() {
+        creerQuatreMissionsEnCours();
+
+        assertThatThrownBy(() -> service.creer("Cinquième", HOTH_ID, FALCON_ID, List.of(13)))
+                .isInstanceOf(TropDeMissionsEnCoursException.class)
+                .hasMessageContaining("4 au maximum");
+        assertThat(service.trouverTous()).hasSize(4);
+    }
+
+    @Test
+    void uneMissionTermineeLibereUnePlace() {
+        Mission premiere = creerQuatreMissionsEnCours();
+        service.terminer(premiere.id());
+
+        Mission cinquieme = service.creer("Cinquième", HOTH_ID, FALCON_ID, List.of(13));
+
+        assertThat(service.trouverTous()).hasSize(5).contains(cinquieme);
+    }
+
+    private Mission creerQuatreMissionsEnCours() {
+        Mission premiere = service.creer("Première", HOTH_ID, FALCON_ID, List.of(14));
+        service.creer("Deuxième", HOTH_ID, XWING_ID, List.of(1));
+        service.creer("Troisième", HOTH_ID, TRANSPORT_ID, List.of(5));
+        service.creer("Quatrième", HOTH_ID, ETOILE_NOIRE_ID, List.of(9));
+        return premiere;
     }
 }

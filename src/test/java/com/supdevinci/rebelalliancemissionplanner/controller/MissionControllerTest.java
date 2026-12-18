@@ -1,7 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
 import static com.supdevinci.rebelalliancemissionplanner.support.DonneesDeTest.*;
-import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -115,8 +114,7 @@ class MissionControllerTest {
         mockMvc.perform(post("/missions/{id}/terminer", INCONNU_ID))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.detail").value(
-                        "Mission introuvable : aucun élément avec l'identifiant " + INCONNU_ID));
+                .andExpect(jsonPath("$.detail").value("Mission introuvable : vérifiez l'identifiant envoyé."));
     }
 
     @Test
@@ -128,18 +126,19 @@ class MissionControllerTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.detail").value(
-                        "Le vaisseau Millennium Falcon (id " + FALCON_ID + ") est déjà engagé sur une autre mission"));
+                        "Ce vaisseau est déjà engagé sur une autre mission : choisissez-en un autre ou attendez qu'elle soit terminée."));
     }
 
     @Test
-    void tropDeMissionsEnCoursRenvoie409EtLeMaximum() throws Exception {
+    void tropDeMissionsEnCoursRenvoie409() throws Exception {
         when(service.creer("Cinquième", HOTH_ID, FALCON_ID, List.of(CHEWBACCA_ID)))
                 .thenThrow(new TropDeMissionsEnCoursException(4));
 
         envoyerMission("Cinquième", FALCON_ID, List.of(CHEWBACCA_ID))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Trop de missions en cours"))
-                .andExpect(jsonPath("$.detail").value(containsString("4 au maximum")));
+                .andExpect(jsonPath("$.detail").value(
+                        "Le nombre maximum de missions en cours est atteint : terminez-en une avant d'en créer une nouvelle."));
     }
 
     @Test

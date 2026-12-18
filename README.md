@@ -98,6 +98,36 @@ curl http://localhost:8080/missions
 curl http://localhost:8080/missions/1
 ```
 
+## Stockage des missions
+
+Réglé dans `src/main/resources/application.yml` :
+
+| Propriété | Rôle | Valeurs |
+|---|---|---|
+| `missions.stockage` | Où sont gardées les missions | `fichier` (conservées au redémarrage) ou `memoire` (perdues au redémarrage) |
+| `missions.fichier` | Chemin du fichier JSON, relatif au dossier de lancement | `data/missions.json` par défaut |
+
+Si le fichier n'existe pas, la liste des missions est vide ; le fichier et son dossier sont créés à la première écriture. Le dossier `data/` n'est pas versionné.
+
+### Format du fichier
+
+Un tableau JSON de missions. Seuls les identifiants du catalogue sont enregistrés, les noms sont relus dans le catalogue :
+
+```json
+[
+  {
+    "id": 1,
+    "nom": "Evacuation de Hoth",
+    "status": "PLANIFIEE",
+    "planeteId": 4,
+    "vaisseauId": 10,
+    "personnageIds": [13, 14]
+  }
+]
+```
+
+`status` vaut `PLANIFIEE` ou `TERMINEE`.
+
 ## Ce que le starter fournit
 
 Le **catalogue écrit en dur** du jour 1, réparti selon les couches vues en cours :

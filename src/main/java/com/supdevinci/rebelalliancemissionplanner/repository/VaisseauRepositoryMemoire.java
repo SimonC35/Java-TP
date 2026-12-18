@@ -7,9 +7,11 @@ import java.util.UUID;
 import com.supdevinci.rebelalliancemissionplanner.catalogue.CatalogueVaisseaux;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@ConditionalOnProperty(name = "vaisseaux.source", havingValue = "memoire")
 public class VaisseauRepositoryMemoire implements VaisseauRepository {
 
     @Override

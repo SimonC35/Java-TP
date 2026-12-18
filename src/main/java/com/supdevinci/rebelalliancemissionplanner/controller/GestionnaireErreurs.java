@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.CatalogueIndisponibleException;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionException;
@@ -47,6 +48,15 @@ public class GestionnaireErreurs {
     @ExceptionHandler(TropDeMissionsEnCoursException.class)
     public ProblemDetail tropDeMissionsEnCours(TropDeMissionsEnCoursException e) {
         return probleme(HttpStatus.CONFLICT, "Trop de missions en cours", e);
+    }
+
+    // La cause (adresse, délai dépassé) reste dans le journal : le client ne reçoit que le message métier.
+    @ExceptionHandler(CatalogueIndisponibleException.class)
+    public ProblemDetail catalogueIndisponible(CatalogueIndisponibleException e) {
+        LOG.error("Catalogue indisponible", e);
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+        probleme.setTitle("Catalogue indisponible");
+        return probleme;
     }
 
     // Une erreur du client n'est pas une panne : niveau WARN, pas ERROR.

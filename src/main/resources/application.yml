@@ -6,5 +6,13 @@ server:
   port: 8080
 
 missions:
-  stockage: fichier
+  stockage: fichier          # fichier / memoire
   fichier: data/missions.json
+
+vaisseaux:
+  source: swapi              # swapi / memoire
+
+swapi:
+  url: https://swapi.dev/api
+  delai-connexion: 2s
+  delai-lecture: 5s

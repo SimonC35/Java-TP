@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
+import static com.supdevinci.rebelalliancemissionplanner.mock.MissionMock.*;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -11,16 +12,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
-import com.supdevinci.rebelalliancemissionplanner.model.Equipage;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
-import com.supdevinci.rebelalliancemissionplanner.model.Planete;
-import com.supdevinci.rebelalliancemissionplanner.enums.StatutMission;
-import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 
 import org.junit.jupiter.api.Test;
@@ -40,16 +35,9 @@ class MissionControllerTest {
     @MockitoBean
     MissionService service;     // remplace le vrai service par un mock
 
-    private final Planete hoth = new Planete(4, "Hoth");
-    private final Vaisseau falcon = new Vaisseau(10, "Millennium Falcon", 6);
-    private final Equipage equipage = new Equipage(0, Set.of(new Personnage(14, "Han Solo")));
-    private final Mission evacuation = new Mission(1, "Evacuation de Hoth", StatutMission.PLANIFIEE,
-            hoth, falcon, equipage);
-
-
     @Test
     void listerLesMissions() throws Exception {
-        when(service.trouverTous()).thenReturn(List.of(evacuation));
+        when(service.trouverTous()).thenReturn(List.of(EVACUATION));
 
         mockMvc.perform(get("/missions"))
                 .andExpect(status().isOk())
@@ -60,7 +48,7 @@ class MissionControllerTest {
 
     @Test
     void consulterUneMissionRenvoieLesNoms() throws Exception {
-        when(service.trouverParId(1)).thenReturn(Optional.of(evacuation));
+        when(service.trouverParId(1)).thenReturn(Optional.of(EVACUATION));
 
         mockMvc.perform(get("/missions/1"))
                 .andExpect(status().isOk())
@@ -75,7 +63,7 @@ class MissionControllerTest {
 
     @Test
     void creerUneMissionRenvoie201EtSonAdresse() throws Exception {
-        when(service.creer("Evacuation de Hoth", 4, 10, List.of(14))).thenReturn(evacuation);
+        when(service.creer("Evacuation de Hoth", 4, 10, List.of(14))).thenReturn(EVACUATION);
 
         mockMvc.perform(post("/missions")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -88,8 +76,7 @@ class MissionControllerTest {
 
     @Test
     void terminerUneMission() throws Exception {
-        Mission terminee = new Mission(1, "Evacuation de Hoth", StatutMission.TERMINEE, hoth, falcon, equipage);
-        when(service.terminer(1)).thenReturn(terminee);
+        when(service.terminer(1)).thenReturn(EVACUATION_TERMINEE);
 
         mockMvc.perform(post("/missions/1/terminer"))
                 .andExpect(status().isOk())
@@ -117,7 +104,7 @@ class MissionControllerTest {
 
     @Test
     void unVaisseauDejaEngageRenvoie409() throws Exception {
-        when(service.creer("Seconde", 4, 10, List.of(13))).thenThrow(new VaisseauDejaEngageException(falcon));
+        when(service.creer("Seconde", 4, 10, List.of(13))).thenThrow(new VaisseauDejaEngageException(FALCON));
 
         mockMvc.perform(post("/missions")
                         .contentType(MediaType.APPLICATION_JSON)

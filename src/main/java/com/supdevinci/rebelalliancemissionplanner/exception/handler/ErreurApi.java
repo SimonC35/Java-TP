@@ -1,4 +1,4 @@
-package com.supdevinci.rebelalliancemissionplanner.controller;
+package com.supdevinci.rebelalliancemissionplanner.exception.handler;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.*;
 

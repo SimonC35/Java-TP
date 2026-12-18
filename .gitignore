@@ -39,3 +39,6 @@ build/
 Dockerfile
 docker-compose.yml
 .dockerignore
+
+### Données de l'application ###
+/data/

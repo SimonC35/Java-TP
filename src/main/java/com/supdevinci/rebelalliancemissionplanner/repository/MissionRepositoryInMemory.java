@@ -8,10 +8,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import com.supdevinci.rebelalliancemissionplanner.enums.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.*;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 // Les missions disparaissent au redémarrage de l'application.
 @Repository
+@ConditionalOnProperty(name = "missions.stockage", havingValue = "memoire")
 public class MissionRepositoryInMemory implements MissionRepository {
 
     private final List<Mission> missions = new CopyOnWriteArrayList<>();
